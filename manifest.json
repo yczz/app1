@@ -1,0 +1,20 @@
+{
+  "name": "萌宠乐园",
+  "short_name": "萌宠乐园",
+  "description": "一款竖屏移动优先的宠物照顾 WebApp，包含商店、背包和探险玩法。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07091f",
+  "theme_color": "#07091f",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

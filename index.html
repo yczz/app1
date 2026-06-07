@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07091f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="萌宠乐园" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>萌宠乐园</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07091f;
+      --bg-2: #0b1031;
+      --card: rgba(255,255,255,.075);
+      --card-strong: rgba(255,255,255,.12);
+      --stroke: rgba(255,255,255,.14);
+      --stroke-strong: rgba(255,255,255,.24);
+      --text: #f8fbff;
+      --muted: #aab3d6;
+      --soft: #7781aa;
+      --cyan: #26d8ff;
+      --blue: #4d7cff;
+      --violet: #8a4dff;
+      --magenta: #e73be8;
+      --pink: #ff4fb8;
+      --green: #44e58f;
+      --gold: #ffcc49;
+      --danger: #ff5c85;
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+      --nav-h: 84px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 16% 4%, rgba(214, 66, 255, .35), transparent 26%),
+        radial-gradient(circle at 82% 8%, rgba(31, 213, 255, .32), transparent 24%),
+        linear-gradient(135deg, #291a66 0%, #07b6c9 52%, #8363ff 100%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { border: 0; color: inherit; }
+
+    .device-stage {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app-shell {
+      width: min(430px, 100vw);
+      height: min(932px, 100dvh);
+      min-height: 680px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 0%, rgba(141, 80, 255, .28), transparent 28%),
+        radial-gradient(circle at 20% 20%, rgba(35, 215, 255, .13), transparent 26%),
+        linear-gradient(180deg, #06081e 0%, #090c28 52%, #07091f 100%);
+      border-radius: 44px;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.12);
+      isolation: isolate;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(255, 74, 210, .10), transparent 18%),
+        radial-gradient(circle at 86% 28%, rgba(111, 77, 255, .16), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,.05), transparent 28%);
+      z-index: 0;
+    }
+
+    .noise {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      z-index: 0;
+    }
+
+    .ios-status {
+      height: calc(38px + var(--safe-top));
+      padding: calc(12px + var(--safe-top)) 24px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: .2px;
+      position: relative;
+      z-index: 4;
+      color: rgba(255,255,255,.92);
+    }
+
+    .status-icons { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.92); }
+    .signal { display: inline-flex; align-items: end; gap: 2px; height: 13px; }
+    .signal span { width: 3px; border-radius: 4px; background: currentColor; }
+    .signal span:nth-child(1){height:5px}.signal span:nth-child(2){height:8px}.signal span:nth-child(3){height:11px}.signal span:nth-child(4){height:13px}
+    .wifi { width: 17px; height: 12px; position: relative; overflow: hidden; }
+    .wifi::before, .wifi::after { content:""; position:absolute; left:50%; transform:translateX(-50%); border:2px solid currentColor; border-color:currentColor transparent transparent transparent; border-radius:50%; }
+    .wifi::before { width:18px;height:18px;top:2px}.wifi::after{width:10px;height:10px;top:7px}
+    .battery { width: 22px; height: 11px; border: 1.7px solid currentColor; border-radius: 3px; position: relative; }
+    .battery::before { content:""; position:absolute; right:-4px; top:3px; width:2px;height:5px; background:currentColor; border-radius:1px; }
+    .battery::after { content:""; position:absolute; inset:2px 4px 2px 2px; background:currentColor; border-radius:1px; }
+
+    .screen {
+      position: absolute;
+      inset: calc(38px + var(--safe-top)) 0 0;
+      padding: 0 20px calc(var(--nav-h) + 18px + var(--safe-bottom));
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      z-index: 2;
+      display: none;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: block; animation: screenIn .22s ease-out both; }
+    @keyframes screenIn { from { transform: translateY(10px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 8px 0 18px; }
+    .title { margin: 0; font-size: 24px; line-height: 1.05; font-weight: 900; letter-spacing: -.6px; }
+    .brand-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: .95;
+      font-weight: 950;
+      letter-spacing: -.9px;
+      background: linear-gradient(90deg, #55f4ff 0%, #a78bff 44%, #ff5bd8 100%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 5px; }
+    .icon-btn {
+      width: 44px; height: 44px; border-radius: 16px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.13);
+      display: grid; place-items: center;
+      color: #dbe4ff;
+      position: relative;
+      backdrop-filter: blur(16px);
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .icon-btn:active { transform: scale(.96); background: rgba(255,255,255,.14); }
+    .badge {
+      position: absolute; top: -5px; right: -5px;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5579, #ff3cc8);
+      display: grid; place-items: center;
+      color: white; font-size: 10px; font-weight: 900;
+      border: 2px solid #090b25;
+    }
+
+    .avatar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .avatar {
+      width: 58px; height: 58px; border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 32%, #f4c99e 0 16%, transparent 17%),
+        radial-gradient(circle at 43% 31%, #2f1844 0 4%, transparent 5%),
+        radial-gradient(circle at 57% 31%, #2f1844 0 4%, transparent 5%),
+        radial-gradient(circle at 50% 58%, #5a3274 0 27%, transparent 28%),
+        linear-gradient(135deg, #36e6ff, #9b4dff 55%, #ff4db8);
+      border: 2px solid rgba(255,255,255,.34);
+      box-shadow: 0 10px 30px rgba(130, 70, 255, .28);
+      flex: 0 0 auto;
+    }
+    .profile-copy { min-width: 0; flex: 1; }
+    .welcome { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+    .name-line { display: flex; align-items: center; gap: 8px; font-weight: 850; font-size: 18px; }
+    .level-pill { display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px; border-radius: 999px; background: rgba(255,204,73,.13); color: #ffda72; font-size: 11px; font-weight: 800; }
+    .xp-text { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .thin-progress { margin-top: 6px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; }
+    .thin-progress > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); }
+
+    .pet-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255,255,255,.16);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.055)),
+        radial-gradient(circle at 84% 10%, rgba(255, 92, 210, .22), transparent 24%);
+      box-shadow: 0 18px 55px rgba(30, 9, 80, .42), inset 0 1px 0 rgba(255,255,255,.18);
+      min-height: 280px;
+    }
+    .pet-card::before {
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 20% 8%, rgba(255,255,255,.20), transparent 18%),
+        linear-gradient(180deg, rgba(55, 230, 255, .07), rgba(231, 59, 232, .08));
+      pointer-events:none;
+    }
+    .pet-card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 20px 4px; }
+    .pet-name-row { display: flex; align-items: center; gap: 8px; }
+    .pet-name { font-size: 24px; font-weight: 950; letter-spacing: -.5px; }
+    .pet-species { margin-top: 2px; color: rgba(255,255,255,.68); font-size: 13px; }
+    .mood { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; color: #62f6a1; font-size: 13px; font-weight: 800; }
+    .level-badge {
+      width: 58px; height: 58px; border-radius: 22px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, #9f52ff, #604aff);
+      box-shadow: 0 12px 30px rgba(99, 74, 255, .40);
+      font-size: 23px; font-weight: 950;
+      position: relative;
+    }
+    .level-badge span { position: absolute; top: 9px; font-size: 10px; font-weight: 800; opacity: .75; }
+    .level-badge b { margin-top: 9px; }
+
+    .pet-stage {
+      position: relative;
+      z-index: 1;
+      height: 140px;
+      margin-top: -10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .pet-art { width: 240px; max-width: 76%; filter: drop-shadow(0 18px 24px rgba(0,0,0,.42)); transform: translateY(8px); }
+    .pet-glow {
+      position: absolute; left: 50%; bottom: 5px; width: 250px; height: 86px; transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(41, 220, 255, .32), rgba(154, 70, 255, .16) 48%, transparent 72%);
+      filter: blur(2px);
+    }
+    .pet-stats { position: relative; z-index: 2; padding: 0 18px 20px; display: grid; gap: 11px; }
+    .bar-row { display: grid; grid-template-columns: 88px 1fr 58px; align-items: center; gap: 9px; color: rgba(255,255,255,.88); font-size: 13px; }
+    .bar-label { display: flex; align-items: center; gap: 7px; font-weight: 800; }
+    .bar-track { height: 9px; border-radius: 999px; background: rgba(255,255,255,.12); overflow:hidden; }
+    .bar-fill { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #ff65c9, #ff4f8c); }
+    .bar-fill.energy { background:linear-gradient(90deg, #23d6ff, #4d7cff); }
+    .bar-value { color: rgba(255,255,255,.80); text-align: right; font-weight: 800; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 14px 0 18px; }
+    .stat-chip {
+      min-width: 0;
+      padding: 12px 9px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.075);
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(14px);
+    }
+    .stat-chip .chip-icon { width: 26px; height: 26px; border-radius: 10px; display:grid; place-items:center; margin-bottom: 8px; background: rgba(255,255,255,.09); }
+    .stat-chip .label { color: var(--muted); font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .stat-chip .value { margin-top: 3px; font-size: 14px; font-weight: 950; letter-spacing: -.2px; white-space: nowrap; }
+
+    .section-head { display:flex; align-items:center; justify-content:space-between; margin: 18px 0 11px; }
+    .section-title { font-size: 17px; font-weight: 900; letter-spacing: -.2px; }
+    .link-btn { color: #87eaff; background: transparent; font-weight: 850; font-size: 12px; padding: 6px 0; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .quick-btn {
+      min-height: 92px;
+      padding: 12px 8px 11px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.13);
+      box-shadow: 0 12px 28px rgba(0,0,0,.20);
+      display: grid; justify-items: center; gap: 8px;
+      color: white;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .quick-btn:active { transform: scale(.96); }
+    .quick-btn:nth-child(1) { background: linear-gradient(150deg, rgba(255, 76, 168, .72), rgba(87, 36, 135, .62)); }
+    .quick-btn:nth-child(2) { background: linear-gradient(150deg, rgba(139, 77, 255, .72), rgba(52, 21, 146, .68)); }
+    .quick-btn:nth-child(3) { background: linear-gradient(150deg, rgba(27, 189, 255, .70), rgba(25, 48, 139, .70)); }
+    .quick-btn:nth-child(4) { background: linear-gradient(150deg, rgba(27, 222, 190, .70), rgba(29, 70, 157, .72)); }
+    .quick-icon { width: 40px; height: 40px; border-radius: 16px; display:grid; place-items:center; background: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+    .quick-btn span { font-size: 12px; font-weight: 850; }
+
+    .reward-card {
+      margin: 20px 0 2px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.16);
+      background:
+        radial-gradient(circle at 86% 20%, rgba(255,255,255,.16), transparent 13%),
+        radial-gradient(circle at 20% 50%, rgba(255, 88, 207, .28), transparent 35%),
+        linear-gradient(135deg, rgba(99, 64, 255, .68), rgba(233, 58, 226, .42));
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      box-shadow: 0 16px 38px rgba(104, 38, 181, .24);
+      position: relative;
+    }
+    .reward-card .gift-art { width: 74px; height: 74px; border-radius: 22px; background: rgba(255,255,255,.11); display:grid; place-items:center; flex:0 0 auto; }
+    .reward-card h3 { margin: 0; font-size: 17px; }
+    .reward-card p { margin: 3px 0 12px; color: rgba(255,255,255,.78); font-size: 13px; }
+    .primary-btn, .ghost-btn {
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 16px;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      font-weight: 900;
+      letter-spacing: -.1px;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .primary-btn { background: linear-gradient(90deg, #e63cf2, #426eff, #25d6ff); box-shadow: 0 12px 30px rgba(76, 110, 255, .32); color: white; }
+    .ghost-btn { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.13); color: #dfe6ff; }
+    .primary-btn:active, .ghost-btn:active { transform: scale(.97); filter: brightness(1.06); }
+    .primary-btn.full, .ghost-btn.full { width: 100%; }
+    .primary-btn.small, .ghost-btn.small { min-height: 38px; padding: 0 14px; border-radius: 13px; font-size: 12px; }
+
+    .search-wrap { position: relative; margin-bottom: 14px; }
+    .search-wrap .icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:#9ea8cc; }
+    .search-input {
+      width: 100%; height: 52px; border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.065);
+      color: var(--text);
+      padding: 0 16px 0 48px;
+      outline: none;
+    }
+    .search-input::placeholder { color: #858fb6; }
+    .search-input:focus { border-color: rgba(67, 216, 255, .45); box-shadow: 0 0 0 4px rgba(38, 216, 255, .09); }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .segment {
+      height: 46px;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 850;
+      display: flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .segment.active { color: white; background: linear-gradient(135deg, rgba(232, 55, 236, .74), rgba(91, 71, 255, .74)); box-shadow: 0 10px 20px rgba(111, 75, 255, .22); }
+
+    .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product-card {
+      position: relative;
+      min-height: 198px;
+      padding: 13px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.065);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 14px 34px rgba(0,0,0,.20);
+      overflow: hidden;
+    }
+    .product-card::before { content:""; position:absolute; inset:-1px; background: radial-gradient(circle at 20% 4%, rgba(255,255,255,.10), transparent 28%); pointer-events:none; }
+    .fav-btn { position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:13px; display:grid; place-items:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.11); color:#c7cfea; z-index:2; }
+    .fav-btn.active { color: #ff73be; background: rgba(255, 84, 180, .12); }
+    .item-art { height: 86px; display:grid; place-items:center; margin-top: 4px; color: white; position:relative; z-index:1; }
+    .item-art svg { width: 80px; height: 80px; filter: drop-shadow(0 12px 16px rgba(0,0,0,.34)); }
+
+    .product-thumb {
+      width: 76px; height: 76px; border-radius: 24px;
+      display: grid; place-items: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 14px 24px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.22);
+      color: white;
+    }
+    .product-thumb::before { content:""; position:absolute; right:-10px; top:-10px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.22); }
+    .product-thumb svg { width: 38px; height: 38px; position:relative; z-index:1; }
+    .product-thumb.gold { background: linear-gradient(135deg, #ffcf5c, #c57a2c); }
+    .product-thumb.pink { background: linear-gradient(135deg, #ff6bc4, #7e4dff); }
+    .product-thumb.cyan { background: linear-gradient(135deg, #38e8ff, #4b7bff); }
+    .product-thumb.violet { background: linear-gradient(135deg, #b06cff, #4d5cff); }
+
+    .product-card h3 { margin: 6px 0 2px; font-size: 14px; line-height: 1.15; letter-spacing: -.1px; position:relative; z-index:1; }
+    .product-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.3; min-height: 28px; position:relative; z-index:1; }
+    .price-row { margin-top: 9px; display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:1; }
+    .price { display:flex; align-items:center; gap:5px; color:#ffdb70; font-weight:950; font-size:13px; }
+    .cart-btn { width: 42px; height: 38px; border-radius: 15px; background: linear-gradient(135deg, #7e45ff, #b331ff); display:grid; place-items:center; box-shadow:0 10px 22px rgba(121, 69, 255, .28); }
+    .cart-btn:disabled { opacity: .38; filter: saturate(.5); }
+
+    .inventory-callout {
+      margin: 14px 0 2px;
+      display:flex; align-items:center; gap:14px;
+      padding: 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(166, 78, 255, .34), rgba(42, 103, 255, .16));
+      border: 1px solid rgba(203, 82, 255, .26);
+    }
+    .callout-icon { width:48px; height:48px; border-radius:17px; background:rgba(255,255,255,.11); display:grid; place-items:center; flex:0 0 auto; color:#ffca74; }
+    .callout-copy { flex:1; min-width:0; }
+    .callout-copy h3 { margin:0; font-size:15px; }
+    .callout-copy p { margin:3px 0 0; color: var(--muted); font-size:12px; }
+
+    .map-card {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid rgba(75, 220, 255, .24);
+      min-height: 256px;
+      position: relative;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(255,204,73,.22), transparent 11%),
+        linear-gradient(180deg, #143857 0%, #18294d 44%, #0d1c32 100%);
+      box-shadow: 0 18px 44px rgba(12, 39, 88, .32);
+    }
+    .map-card svg { position:absolute; inset:0; width:100%; height:100%; }
+    .map-content { position:relative; z-index:2; padding:18px; }
+    .map-content h2 { margin:0; font-size:23px; letter-spacing:-.5px; }
+    .chapter { margin-top:2px; font-size:13px; color:rgba(255,255,255,.75); }
+    .star-progress { margin-top:13px; display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 10px; border-radius:999px; background:rgba(0,0,0,.22); font-weight:850; font-size:12px; color:#ffe789; }
+    .checkpoint { position:absolute; width:14px; height:14px; border-radius:50%; background:linear-gradient(135deg,#43ffa1,#55e3ff); border:2px solid rgba(255,255,255,.9); box-shadow:0 0 0 4px rgba(36,223,255,.14); z-index:3; }
+    .checkpoint.one { left:20%; bottom:21%; } .checkpoint.two { left:39%; bottom:31%; } .checkpoint.three { right:33%; bottom:41%; } .checkpoint.four { right:13%; bottom:52%; background:linear-gradient(135deg,#ffce5a,#ff6bbf); }
+    .map-pet { position:absolute; left:27%; bottom:25%; width:74px; z-index:4; filter: drop-shadow(0 10px 16px rgba(0,0,0,.34)); }
+    .chest { position:absolute; right:8%; bottom:49%; width:58px; height:48px; z-index:4; filter: drop-shadow(0 10px 15px rgba(0,0,0,.36)); }
+
+    .mission-card, .panel-card, .task-panel, .list-card {
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.065);
+      box-shadow: 0 14px 34px rgba(0,0,0,.17);
+      backdrop-filter: blur(16px);
+    }
+    .mission-card { margin-top: 14px; padding: 14px; display:grid; grid-template-columns: 1fr 92px; gap:14px; }
+    .eyebrow { color: var(--muted); font-size: 12px; font-weight: 800; }
+    .mission-card h3 { margin: 3px 0 3px; font-size: 16px; }
+    .mission-card p { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height:1.35; }
+    .mission-progress { display:flex; align-items:center; gap:10px; }
+    .mission-progress .track { height:7px; background:rgba(255,255,255,.11); border-radius:999px; overflow:hidden; flex:1; }
+    .mission-progress .track i { display:block; height:100%; width:66%; background:linear-gradient(90deg,#25d6ff,#7f57ff); border-radius:999px; }
+    .mission-progress span { color:#dbe2ff; font-weight:850; font-size:12px; }
+    .reward-box { border-radius:18px; background:rgba(133, 73, 255, .24); border:1px solid rgba(162, 95, 255, .24); padding:10px; display:grid; place-items:center; text-align:center; gap:8px; }
+    .reward-box .mini-row { display:flex; gap:12px; justify-content:center; width:100%; }
+    .mini-reward { display:grid; justify-items:center; gap:3px; font-weight:900; font-size:12px; }
+
+    .reward-grid { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
+    .reward-tile { min-height: 80px; border-radius: 18px; background:rgba(255,255,255,.065); border:1px solid rgba(255,255,255,.10); display:grid; place-items:center; gap:5px; padding:9px; text-align:center; }
+    .reward-tile b { font-size:13px; }
+    .reward-tile span { color:var(--muted); font-size:11px; font-weight:750; }
+
+    .task-panel { padding: 10px; display:grid; gap:7px; }
+    .task-row { display:grid; grid-template-columns: 30px 1fr auto; gap:9px; align-items:center; padding:8px; border-radius:16px; background:rgba(255,255,255,.045); }
+    .task-icon { width:30px;height:30px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.08); }
+    .task-title { font-size:12px; font-weight:800; }
+    .task-line { display:flex; align-items:center; gap:8px; margin-top:5px; }
+    .task-line .track { flex:1; height:5px; border-radius:999px; background:rgba(255,255,255,.11); overflow:hidden; }
+    .task-line .track i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#7a5dff,#2cd9ff); }
+    .task-line span { color:var(--muted); font-size:11px; font-weight:800; }
+    .task-reward { display:flex; align-items:center; gap:4px; color:#ffdb70; font-size:12px; font-weight:950; }
+
+    .list { display:grid; gap:10px; }
+    .list-card { padding: 12px; display:flex; align-items:center; gap:12px; }
+    .list-art { width:58px; height:58px; flex:0 0 auto; border-radius:18px; background:rgba(255,255,255,.08); display:grid; place-items:center; color:#fff; }
+    .list-art svg { width:38px;height:38px; }
+    .list-art .product-thumb { width: 46px; height: 46px; border-radius: 16px; }
+    .list-art .product-thumb svg { width: 25px; height: 25px; }
+    .reward-tile .product-thumb { width: 44px; height: 44px; border-radius: 15px; }
+    .reward-tile .product-thumb svg { width: 24px; height: 24px; }
+    .list-copy { min-width:0; flex:1; }
+    .list-copy h3 { margin:0; font-size:14px; }
+    .list-copy p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .count-pill { height:28px; min-width:34px; padding:0 10px; border-radius:999px; background:rgba(255,255,255,.10); color:#dfe6ff; display:grid; place-items:center; font-weight:900; font-size:12px; }
+    .empty { padding: 28px 18px; text-align:center; color:var(--muted); }
+    .empty h3 { color:white; margin:0 0 5px; }
+
+    .profile-card { padding:18px; border-radius:26px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); display:flex; align-items:center; gap:14px; }
+    .profile-card .avatar { width:72px; height:72px; border-radius:24px; }
+    .settings-list { margin-top:14px; display:grid; gap:10px; }
+    .setting-row { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:60px; padding: 12px 14px; border-radius:20px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+    .setting-left { display:flex; align-items:center; gap:12px; }
+    .setting-left .icon-box { width:38px; height:38px; border-radius:14px; display:grid; place-items:center; background:rgba(255,255,255,.08); color:#96e8ff; }
+    .setting-left b { display:block; font-size:14px; }
+    .setting-left span { color:var(--muted); font-size:12px; }
+
+    .bottom-nav {
+      position:absolute;
+      left: 12px; right: 12px; bottom: max(10px, var(--safe-bottom));
+      height: var(--nav-h);
+      padding: 7px 8px 10px;
+      border-radius: 28px;
+      background: rgba(13, 17, 48, .82);
+      border: 1px solid rgba(255,255,255,.13);
+      box-shadow: 0 -12px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08);
+      backdrop-filter: blur(22px);
+      z-index: 20;
+      display:grid; grid-template-columns: repeat(5, 1fr); gap:3px;
+    }
+    .nav-item { background:transparent; border-radius:22px; color:#8f98bd; display:grid; place-items:center; align-content:center; gap:4px; font-size:10px; font-weight:800; transition:color .15s ease, transform .15s ease, background .15s ease; }
+    .nav-item svg { width:24px; height:24px; }
+    .nav-item.active { color:white; background: linear-gradient(180deg, rgba(142, 91, 255, .18), rgba(68, 101, 255, .06)); text-shadow: 0 0 16px rgba(151, 98, 255, .8); }
+    .nav-item.active svg { filter: drop-shadow(0 0 10px rgba(155, 102, 255, .95)); }
+    .nav-item:active { transform: scale(.95); }
+    .home-indicator { position:absolute; bottom: 5px; left:50%; transform:translateX(-50%); width:134px; height:4px; border-radius:999px; background:rgba(255,255,255,.9); z-index:21; display:none; }
+
+    .sheet-backdrop {
+      position:absolute; inset:0; z-index:40;
+      background: rgba(0,0,0,.52);
+      opacity:0; pointer-events:none;
+      transition: opacity .2s ease;
+    }
+    .sheet-backdrop.active { opacity:1; pointer-events:auto; }
+    .bottom-sheet {
+      position:absolute; left:0; right:0; bottom:0; z-index:41;
+      max-height: min(80%, 720px);
+      padding: 10px 20px calc(20px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 80% 0%, rgba(151, 86, 255, .18), transparent 26%),
+        linear-gradient(180deg, rgba(20, 24, 63, .96), rgba(9, 11, 33, .99));
+      border-radius: 30px 30px 0 0;
+      border-top: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 -24px 70px rgba(0,0,0,.46);
+      transform: translateY(105%);
+      transition: transform .26s cubic-bezier(.2,.85,.25,1);
+      overflow-y:auto;
+      scrollbar-width:none;
+    }
+    .bottom-sheet::-webkit-scrollbar { display:none; }
+    .bottom-sheet.active { transform: translateY(0); }
+    .sheet-handle { width:46px; height:5px; border-radius:999px; background:rgba(255,255,255,.20); margin:0 auto 15px; }
+    .sheet-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; }
+    .sheet-head h2 { margin:0; font-size:21px; letter-spacing:-.35px; }
+    .sheet-head p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+
+    .quiz-card { padding: 16px; border-radius:22px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); }
+    .quiz-question { font-size:17px; font-weight:900; line-height:1.35; margin-bottom:12px; }
+    .answer-grid { display:grid; gap:9px; }
+    .answer-btn { min-height:52px; padding:12px 14px; border-radius:17px; background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.12); color:white; text-align:left; font-weight:800; }
+    .answer-btn.correct { border-color: rgba(68, 229, 143, .7); background:rgba(68, 229, 143, .16); }
+    .answer-btn.wrong { border-color: rgba(255, 92, 133, .75); background:rgba(255, 92, 133, .14); }
+
+    .toast {
+      position:absolute; left:20px; right:20px; bottom: calc(var(--nav-h) + 26px + var(--safe-bottom));
+      z-index:60;
+      padding: 13px 16px;
+      border-radius: 17px;
+      background: rgba(8, 12, 35, .92);
+      border:1px solid rgba(255,255,255,.14);
+      color:white;
+      font-weight:800;
+      box-shadow: 0 16px 38px rgba(0,0,0,.35);
+      transform: translateY(24px);
+      opacity:0;
+      pointer-events:none;
+      transition: all .24s ease;
+      backdrop-filter: blur(16px);
+    }
+    .toast.show { transform: translateY(0); opacity:1; }
+
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .icon { width: 20px; height: 20px; display:inline-block; vertical-align:-.18em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .solid-icon { fill: currentColor; stroke: none; }
+    .row { display:flex; align-items:center; gap:8px; }
+    .spacer { height:14px; }
+
+    @media (max-width: 520px) {
+      .device-stage { padding: 0; display:block; }
+      .app-shell { width: 100vw; height: 100dvh; min-height: 100dvh; border-radius: 0; box-shadow:none; }
+      .screen { padding-inline: 16px; }
+      .bottom-nav { left: 10px; right: 10px; bottom: var(--safe-bottom); }
+      .home-indicator { display:block; bottom: calc(4px + var(--safe-bottom)); }
+      .product-grid { gap: 10px; }
+      .quick-grid { gap: 8px; }
+      .pet-art { width: 218px; }
+      .pet-card { min-height: 270px; }
+    }
+
+    @media (max-width: 360px) {
+      .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .quick-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .quick-btn { min-height: 78px; }
+      .mission-card { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.8l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></symbol>
+    <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7.4 9h9.2A4.4 4.4 0 0 1 21 13.4v1.4a3.2 3.2 0 0 1-5.5 2.3L14 15.6h-4l-1.5 1.5A3.2 3.2 0 0 1 3 14.8v-1.4A4.4 4.4 0 0 1 7.4 9Z"/><path d="M8 12v4M6 14h4M16 13h.01M18 15h.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.5 12h5M12 8.7v6.6"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6Z"/><path d="M2 9h20M8 3l4 18 4-18"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M4 12h16l-2 7H6l-2-7Z"/><path d="M7 12c.3-4 2-6 5-6s4.7 2 5 6"/><path d="M8 16h8"/></symbol>
+    <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M4.8 6.8c6 .4 9.4 3.8 10.4 10.4"/><path d="M17.2 4.8C16.8 10.8 13.4 14.2 7.4 15"/></symbol>
+    <symbol id="i-sofa" viewBox="0 0 24 24"><path d="M6 12V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4"/><path d="M4 12h16a2 2 0 0 1 2 2v5H2v-5a2 2 0 0 1 2-2Z"/><path d="M5 19v2M19 19v2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="10" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.6 2.6 0 1 1 4.7 1.6c-.9.8-2.1 1.3-2.1 2.8"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v11H4V10Z"/><path d="M2 6h20v4H2V6Z"/><path d="M12 6v15"/><path d="M12 6H8.5A2.5 2.5 0 1 1 12 2.5V6Zm0 0h3.5A2.5 2.5 0 1 0 12 2.5V6Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.5" cy="8" r="2"/><circle cx="12" cy="5.8" r="2"/><circle cx="17.5" cy="8" r="2"/><path d="M7.5 16.6c0-3 2-5.2 4.5-5.2s4.5 2.2 4.5 5.2c0 2.4-1.7 3.4-4.5 3.4s-4.5-1-4.5-3.4Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V22a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H2a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V2a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5h.1a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></symbol>
+  </svg>
+
+  <div class="device-stage">
+    <div class="app-shell" id="app">
+      <div class="noise"></div>
+      <div class="ios-status" aria-hidden="true">
+        <span id="clock">9:41</span>
+        <span class="status-icons"><span class="signal"><span></span><span></span><span></span><span></span></span><span class="wifi"></span><span class="battery"></span></span>
+      </div>
+
+      <main id="screen-home" class="screen active"></main>
+      <main id="screen-care" class="screen"></main>
+      <main id="screen-explore" class="screen"></main>
+      <main id="screen-inventory" class="screen"></main>
+      <main id="screen-profile" class="screen"></main>
+
+      <nav class="bottom-nav" id="bottomNav" aria-label="主导航"></nav>
+      <div class="home-indicator" aria-hidden="true"></div>
+
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+      <section class="bottom-sheet" id="bottomSheet" aria-live="polite"></section>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'pet-paradise-pro-state-zh-v1';
+
+    const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+    const catalog = {
+      food: [
+        { id: 'premium-kibble', name: '高级宠粮', subtitle: '营养均衡的日常主食', price: 150, effect: { health: 12, energy: 6 }, icon: 'bowl', tone: 'gold' },
+        { id: 'salmon-bites', name: '三文鱼小食', subtitle: '让心情更好的蛋白零食', price: 180, effect: { health: 16, energy: 7 }, icon: 'bowl', tone: 'pink' },
+        { id: 'berry-milk', name: '莓果牛奶', subtitle: '快速恢复的温和饮品', price: 120, effect: { health: 10, energy: 10 }, icon: 'bowl', tone: 'cyan' },
+        { id: 'treat-pack', name: '奖励零食包', subtitle: '均衡搭配的小奖励', price: 200, effect: { health: 18, energy: 8 }, icon: 'box', tone: 'violet' }
+      ],
+      toys: [
+        { id: 'chew-bone', name: '耐咬骨头', subtitle: '适合活泼宠物的耐玩玩具', price: 120, effect: { mood: 8, xp: 70 }, icon: 'gamepad', tone: 'cyan' },
+        { id: 'rainbow-ball', name: '彩虹弹力球', subtitle: '弹跳训练玩具', price: 180, effect: { mood: 10, xp: 90 }, icon: 'ball', tone: 'pink' },
+        { id: 'training-hoop', name: '训练跳圈', subtitle: '敏捷小游戏挑战', price: 260, effect: { mood: 13, xp: 130 }, icon: 'star', tone: 'gold' },
+        { id: 'puzzle-cube', name: '益智方块', subtitle: '锻炼专注力的脑力玩具', price: 220, effect: { mood: 9, xp: 150 }, icon: 'help', tone: 'violet' }
+      ],
+      furniture: [
+        { id: 'cozy-bed', name: '舒适小窝', subtitle: '柔软温暖的休息空间', price: 350, icon: 'heart', tone: 'pink' },
+        { id: 'cat-tower', name: '攀爬塔', subtitle: '垂直玩耍角落', price: 450, icon: 'sofa', tone: 'gold' },
+        { id: 'cloud-sofa', name: '云朵沙发', subtitle: '高级休闲家具', price: 520, icon: 'sofa', tone: 'cyan' },
+        { id: 'moon-lamp', name: '月亮灯', subtitle: '氛围感房间照明', price: 280, icon: 'star', tone: 'violet' }
+      ]
+    };
+
+    const questions = [
+      { q: '哪种操作可以帮助宠物恢复健康？', a: '喂食', options: ['喂食', '打开设置', '修改资料', '关闭应用'] },
+      { q: '哪个商店分类最适合布置房间？', a: '家具', options: ['食物', '玩具', '家具', '我的'] },
+      { q: '开始探险会消耗什么？', a: '体力', options: ['体力', '宠物名字', '头像', '等级徽章'] },
+      { q: '购买商店物品需要使用哪种奖励？', a: '金币', options: ['金币', '健康', '心情', '进度'] },
+      { q: '背包里会保存什么？', a: '已拥有的物品', options: ['已拥有的物品', '只有设置', '只有地图', '只有通知'] }
+    ];
+
+    const defaultState = {
+      screen: 'home',
+      careTab: 'food',
+      search: '',
+      pet: {
+        name: '布丁',
+        species: '金毛幼犬',
+        mood: 82,
+        health: 85,
+        energy: 70,
+        level: 24,
+        xp: 2340,
+        xpMax: 4500
+      },
+      coins: 12450,
+      gems: 1250,
+      energy: 42,
+      maxEnergy: 60,
+      notifications: 3,
+      cart: 0,
+      favorites: [],
+      inventory: {
+        'premium-kibble': 2,
+        'chew-bone': 1,
+        'cozy-bed': 1
+      },
+      roomDecor: ['cozy-bed'],
+      dailyClaimed: false,
+      tasks: {
+        feed: 2,
+        play: 1,
+        explore: 0
+      },
+      adventure: {
+        missionProgress: 2,
+        chapterStars: 18
+      }
+    };
+
+    let state = loadState();
+    let quiz = { score: 0, current: null, locked: false };
+
+    const navItems = [
+      { id: 'home', label: '首页', icon: 'home' },
+      { id: 'care', label: '照顾', icon: 'bag' },
+      { id: 'explore', label: '探险', icon: 'map' },
+      { id: 'inventory', label: '背包', icon: 'box' },
+      { id: 'profile', label: '我的', icon: 'user' }
+    ];
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return structuredClone(defaultState);
+        return deepMerge(structuredClone(defaultState), JSON.parse(saved));
+      } catch (error) {
+        console.warn('Using default state:', error);
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function deepMerge(target, source) {
+      for (const key of Object.keys(source || {})) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          target[key] = deepMerge(target[key] || {}, source[key]);
+        } else {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat('zh-CN').format(value);
+    }
+
+    function pct(value, max = 100) {
+      return `${clamp(Math.round(value / max * 100), 0, 100)}%`;
+    }
+
+    function setScreen(screen) {
+      state.screen = screen;
+      document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === `screen-${screen}`));
+      renderNav();
+      saveState();
+      const active = document.getElementById(`screen-${screen}`);
+      if (active) active.scrollTop = 0;
+    }
+
+    function renderAll() {
+      updateClock();
+      renderHome();
+      renderCare();
+      renderExplore();
+      renderInventory();
+      renderProfile();
+      renderNav();
+      setScreen(state.screen || 'home');
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('bottomNav');
+      nav.innerHTML = navItems.map(item => `
+        <button class="nav-item ${state.screen === item.id ? 'active' : ''}" data-screen="${item.id}" aria-label="${item.label}">
+          ${icon(item.icon)}
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+      nav.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', () => setScreen(button.dataset.screen));
+      });
+    }
+
+    function renderHome() {
+      const pet = state.pet;
+      document.getElementById('screen-home').innerHTML = `
+        <header class="app-header">
+          <h1 class="brand-title">萌宠乐园</h1>
+          <button class="icon-btn" type="button" aria-label="通知" onclick="showToast('没有紧急提醒，宠物状态很好。')">
+            ${icon('bell')}
+            ${state.notifications ? `<span class="badge">${state.notifications}</span>` : ''}
+          </button>
+        </header>
+
+        <section class="avatar-row">
+          <div class="avatar" aria-hidden="true"></div>
+          <div class="profile-copy">
+            <div class="welcome">欢迎回来</div>
+            <div class="name-line">露娜 <span class="level-pill">${icon('paw')} 等级 ${pet.level}</span></div>
+            <div class="xp-text">${formatNumber(pet.xp)} / ${formatNumber(pet.xpMax)} 经验</div>
+            <div class="thin-progress"><i style="width:${pct(pet.xp, pet.xpMax)}"></i></div>
+          </div>
+        </section>
+
+        <section class="pet-card">
+          <div class="pet-card-top">
+            <div>
+              <div class="pet-name-row"><div class="pet-name">${pet.name}</div><button class="link-btn" onclick="renamePet()" aria-label="重命名宠物">${icon('edit')}</button></div>
+              <div class="pet-species">${pet.species}</div>
+              <div class="mood">${icon('check')} ${moodText(pet.mood)}</div>
+            </div>
+            <div class="level-badge"><span>等级</span><b>${pet.level}</b></div>
+          </div>
+          <div class="pet-stage">
+            <div class="pet-glow"></div>
+            ${dogSvg('pet-art')}
+          </div>
+          <div class="pet-stats">
+            <div class="bar-row">
+              <div class="bar-label">${icon('heart')} 健康</div>
+              <div class="bar-track"><i class="bar-fill" style="width:${pct(pet.health)}"></i></div>
+              <div class="bar-value">${pet.health} / 100</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">${icon('bolt')} 体力</div>
+              <div class="bar-track"><i class="bar-fill energy" style="width:${pct(pet.energy)}"></i></div>
+              <div class="bar-value">${pet.energy} / 100</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="stat-grid">
+          ${statChip('coin', '金币', formatNumber(state.coins), '#ffcc49')}
+          ${statChip('gem', '宝石', formatNumber(state.gems), '#c776ff')}
+          ${statChip('bolt', '体力', `${state.energy} / ${state.maxEnergy}`, '#26d8ff')}
+          ${statChip('star', '等级', pet.level, '#ffe17c')}
+        </section>
+
+        <div class="section-head"><div class="section-title">快捷操作</div><button class="link-btn" onclick="setScreen('care')">去照顾</button></div>
+        <section class="quick-grid">
+          <button class="quick-btn" onclick="openActionSheet('feed')"><span class="quick-icon">${icon('bowl')}</span><span>喂食</span></button>
+          <button class="quick-btn" onclick="openActionSheet('play')"><span class="quick-icon">${icon('ball')}</span><span>玩耍</span></button>
+          <button class="quick-btn" onclick="openActionSheet('decorate')"><span class="quick-icon">${icon('sofa')}</span><span>装扮</span></button>
+          <button class="quick-btn" onclick="setScreen('explore')"><span class="quick-icon">${icon('pin')}</span><span>探险</span></button>
+        </section>
+
+        <section class="reward-card">
+          <div class="gift-art">${icon('gift', 'icon')}</div>
+          <div style="flex:1;min-width:0">
+            <h3>每日奖励</h3>
+            <p>${state.dailyClaimed ? '今日已领取，明天再来。' : '领取你的今日免费奖励。'}</p>
+            <button class="primary-btn small" onclick="claimDaily()" ${state.dailyClaimed ? 'disabled style="opacity:.45"' : ''}>${state.dailyClaimed ? '已领取' : '立即领取'}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function statChip(iconName, label, value, color) {
+      return `<div class="stat-chip"><div class="chip-icon" style="color:${color}">${icon(iconName)}</div><div class="label">${label}</div><div class="value">${value}</div></div>`;
+    }
+
+    function moodText(mood) {
+      if (mood >= 75) return '开心';
+      if (mood >= 45) return '平静';
+      return '需要照顾';
+    }
+
+    function renderCare() {
+      const filtered = catalog[state.careTab].filter(item => {
+        const q = state.search.trim().toLowerCase();
+        return !q || `${item.name} ${item.subtitle}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('screen-care').innerHTML = `
+        <header class="app-header">
+          <h1 class="title">照顾商店</h1>
+          <button class="icon-btn" type="button" aria-label="购物袋" onclick="showToast('本次已加入 ${state.cart} 件物品')">
+            ${icon('bag')}
+            ${state.cart ? `<span class="badge">${state.cart}</span>` : ''}
+          </button>
+        </header>
+
+        <div class="search-wrap">
+          ${icon('search')}
+          <input class="search-input" id="searchInput" value="${escapeHtml(state.search)}" placeholder="搜索物品..." autocomplete="off" />
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="商店分类">
+          ${segment('food', 'bowl', '食物')}
+          ${segment('toys', 'ball', '玩具')}
+          ${segment('furniture', 'sofa', '家具')}
+        </div>
+
+        <section class="product-grid">
+          ${filtered.length ? filtered.map(productCard).join('') : `<div class="empty" style="grid-column:1/-1"><h3>没有找到物品</h3><p>试试其他关键词。</p></div>`}
+        </section>
+
+        <button class="inventory-callout" onclick="setScreen('inventory')" aria-label="打开背包">
+          <div class="callout-icon">${icon('box')}</div>
+          <div class="callout-copy"><h3>背包</h3><p>查看和管理已拥有物品</p></div>
+          ${icon('chevron')}
+        </button>
+      `;
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', event => {
+        state.search = event.target.value;
+        saveState();
+        renderCare();
+        document.getElementById('searchInput').focus();
+      });
+    }
+
+    function segment(id, iconName, label) {
+      return `<button class="segment ${state.careTab === id ? 'active' : ''}" onclick="setCareTab('${id}')">${icon(iconName)} ${label}</button>`;
+    }
+
+    function setCareTab(tab) {
+      state.careTab = tab;
+      state.search = '';
+      saveState();
+      renderCare();
+    }
+
+    function productCard(item) {
+      const fav = state.favorites.includes(item.id);
+      return `
+        <article class="product-card">
+          <button class="fav-btn ${fav ? 'active' : ''}" onclick="toggleFavorite('${item.id}')" aria-label="收藏 ${item.name}">${icon('heart')}</button>
+          <div class="item-art">${productSvg(item)}</div>
+          <h3>${item.name}</h3>
+          <p>${item.subtitle}</p>
+          <div class="price-row">
+            <div class="price">${icon('coin')} ${item.price}</div>
+            <button class="cart-btn" onclick="buyItem('${item.id}')" ${state.coins < item.price ? 'disabled' : ''} aria-label="购买 ${item.name}">${icon('cart')}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleFavorite(id) {
+      const index = state.favorites.indexOf(id);
+      if (index >= 0) state.favorites.splice(index, 1);
+      else state.favorites.push(id);
+      saveState();
+      renderCare();
+    }
+
+    function buyItem(id) {
+      const item = findItem(id);
+      if (!item || state.coins < item.price) return;
+      state.coins -= item.price;
+      state.cart += 1;
+      state.inventory[id] = (state.inventory[id] || 0) + 1;
+      saveAndRender();
+      showToast(`${item.name} 已加入背包。`);
+    }
+
+    function renderExplore() {
+      const taskExplore = state.tasks.explore;
+      document.getElementById('screen-explore').innerHTML = `
+        <header class="app-header">
+          <h1 class="title">探险</h1>
+          <button class="icon-btn" type="button" onclick="showToast('提示：探险会消耗 5 点体力，可能获得金币、宝石和经验。')" aria-label="帮助">${icon('help')}</button>
+        </header>
+
+        <section class="map-card">
+          ${forestSvg()}
+          <div class="map-content">
+            <h2>低语森林</h2>
+            <div class="chapter">第 1 章</div>
+            <div class="star-progress">${icon('star')} ${state.adventure.chapterStars} / 30</div>
+          </div>
+          <div class="checkpoint one"></div><div class="checkpoint two"></div><div class="checkpoint three"></div><div class="checkpoint four"></div>
+          ${dogSvg('map-pet')}
+          ${chestSvg()}
+        </section>
+
+        <section class="mission-card">
+          <div>
+            <div class="eyebrow">当前任务</div>
+            <h3>营救走失的小兔</h3>
+            <p>在森林中找到并帮助小兔。</p>
+            <div class="mission-progress"><div class="track"><i style="width:${pct(state.adventure.missionProgress, 3)}"></i></div><span>${state.adventure.missionProgress} / 3</span></div>
+          </div>
+          <div class="reward-box">
+            <div class="eyebrow">奖励</div>
+            <div class="mini-row">
+              <div class="mini-reward" style="color:#d283ff">${icon('gem')}<span>25</span></div>
+              <div class="mini-reward" style="color:#ffcc49">${icon('coin')}<span>500</span></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-head"><div class="section-title">可能奖励</div></div>
+        <section class="reward-grid">
+          ${rewardTile('coin', '500', '金币', '#ffcc49')}
+          ${rewardTile('gem', '25', '宝石', '#d283ff')}
+          ${rewardTile('bolt', '15', '体力', '#26d8ff')}
+          ${rewardTile('box', '随机', '物品', '#8a4dff')}
+        </section>
+
+        <div class="section-head"><div class="section-title">每日任务</div><button class="link-btn" onclick="showToast('刷新倒计时 10:24:32')">刷新倒计时 10:24:32</button></div>
+        <section class="task-panel">
+          ${taskRow('bowl', '给宠物喂食 3 次', state.tasks.feed, 3, 100)}
+          ${taskRow('gamepad', '玩 2 次小游戏', state.tasks.play, 2, 100)}
+          ${taskRow('map', '探索一个新区域', taskExplore, 1, 200)}
+        </section>
+
+        <div class="spacer"></div>
+        <button class="primary-btn full" onclick="startAdventure()">开始探险 ${icon('chevron')}</button>
+      `;
+    }
+
+    function rewardTile(iconName, value, label, color) {
+      return `<div class="reward-tile"><div style="color:${color}">${icon(iconName)}</div><b>${value}</b><span>${label}</span></div>`;
+    }
+
+    function taskRow(iconName, title, current, total, reward) {
+      const done = current >= total;
+      return `
+        <div class="task-row">
+          <div class="task-icon" style="color:${done ? '#44e58f' : '#c2cbec'}">${done ? icon('check') : icon(iconName)}</div>
+          <div>
+            <div class="task-title">${title}</div>
+            <div class="task-line"><div class="track"><i style="width:${pct(current, total)}; background:${done ? 'linear-gradient(90deg,#44e58f,#72f9cc)' : ''}"></i></div><span>${Math.min(current, total)} / ${total}</span></div>
+          </div>
+          <div class="task-reward">${icon('coin')} ${reward}</div>
+        </div>
+      `;
+    }
+
+    function renderInventory() {
+      const owned = Object.entries(state.inventory)
+        .map(([id, count]) => ({ item: findItem(id), count }))
+        .filter(entry => entry.item && entry.count > 0);
+
+      document.getElementById('screen-inventory').innerHTML = `
+        <header class="app-header">
+          <h1 class="title">背包</h1>
+          <button class="icon-btn" onclick="openActionSheet('decorate')" aria-label="装扮">${icon('sofa')}</button>
+        </header>
+
+        <section class="stat-grid">
+          ${statChip('bowl', '食物', countType('food'), '#ffcc49')}
+          ${statChip('ball', '玩具', countType('toys'), '#e47bff')}
+          ${statChip('sofa', '家具', countType('furniture'), '#26d8ff')}
+          ${statChip('heart', '心情', `${state.pet.mood}%`, '#44e58f')}
+        </section>
+
+        <div class="section-head"><div class="section-title">已拥有物品</div><button class="link-btn" onclick="setScreen('care')">商店</button></div>
+        <section class="list">
+          ${owned.length ? owned.map(entry => inventoryCard(entry.item, entry.count)).join('') : `<div class="empty list-card"><div><h3>你的背包还是空的</h3><p>去照顾商店购买食物、玩具和家具。</p></div></div>`}
+        </section>
+      `;
+    }
+
+    function countType(type) {
+      return Object.entries(state.inventory).reduce((total, [id, count]) => {
+        const item = findItem(id);
+        return item && item.type === type ? total + count : total;
+      }, 0);
+    }
+
+    function inventoryCard(item, count) {
+      const action = item.type === 'food' ? `useItem('${item.id}')` : item.type === 'toys' ? `useItem('${item.id}')` : `placeFurniture('${item.id}')`;
+      const label = item.type === 'food' ? '喂食' : item.type === 'toys' ? '玩耍' : '放置';
+      return `
+        <article class="list-card">
+          <div class="list-art">${productSvg(item)}</div>
+          <div class="list-copy"><h3>${item.name}</h3><p>${item.subtitle}</p></div>
+          <div class="count-pill">x${count}</div>
+          <button class="primary-btn small" onclick="${action}">${label}</button>
+        </article>
+      `;
+    }
+
+    function renderProfile() {
+      document.getElementById('screen-profile').innerHTML = `
+        <header class="app-header">
+          <h1 class="title">我的</h1>
+          <button class="icon-btn" onclick="showToast('设置仅保存在本地演示中。')" aria-label="设置">${icon('settings')}</button>
+        </header>
+
+        <section class="profile-card">
+          <div class="avatar" aria-hidden="true"></div>
+          <div style="min-width:0;flex:1">
+            <div class="welcome">训练师</div>
+            <div class="name-line">露娜 <span class="level-pill">${icon('star')} 等级 ${state.pet.level}</span></div>
+            <div class="xp-text">宠物照顾评分：${Math.round((state.pet.health + state.pet.energy + state.pet.mood) / 3)}%</div>
+            <div class="thin-progress"><i style="width:${pct((state.pet.health + state.pet.energy + state.pet.mood) / 3)}"></i></div>
+          </div>
+        </section>
+
+        <div class="section-head"><div class="section-title">宠物房间</div><button class="link-btn" onclick="openActionSheet('decorate')">装扮</button></div>
+        <section class="pet-card" style="min-height:220px">
+          <div class="pet-card-top"><div><div class="pet-name">${state.pet.name} 的房间</div><div class="pet-species">已放置 ${state.roomDecor.length} 件家具</div></div></div>
+          <div style="position:relative;z-index:2;padding:2px 18px 20px;display:flex;gap:10px;flex-wrap:wrap">
+            ${state.roomDecor.length ? state.roomDecor.map(id => `<div class="reward-tile" style="width:80px">${productSvg(findItem(id))}<span>${findItem(id)?.name || '物品'}</span></div>`).join('') : '<p style="color:var(--muted)">还没有摆放家具。</p>'}
+          </div>
+        </section>
+
+        <div class="settings-list">
+          ${settingRow('bell', '通知', `${state.notifications} 条未读消息`)}
+          ${settingRow('lock', '本地存档', '进度已保存在本设备')}
+          ${settingRow('settings', '可安装应用', '可以从浏览器菜单添加到主屏幕')}
+        </div>
+
+        <div class="spacer"></div>
+        <button class="ghost-btn full" onclick="resetDemo()">重置演示数据</button>
+      `;
+    }
+
+    function settingRow(iconName, title, body) {
+      return `<div class="setting-row"><div class="setting-left"><div class="icon-box">${icon(iconName)}</div><div><b>${title}</b><span>${body}</span></div></div>${icon('chevron')}</div>`;
+    }
+
+    function openActionSheet(action) {
+      const sheet = document.getElementById('bottomSheet');
+      if (action === 'feed') renderUseSheet('food', '喂食宠物', '恢复健康和体力，让宠物保持开心。');
+      if (action === 'play') renderUseSheet('toys', '玩耍时间', '使用玩具提升心情并获得经验。');
+      if (action === 'decorate') renderDecorSheet();
+      document.getElementById('sheetBackdrop').classList.add('active');
+      sheet.classList.add('active');
+    }
+
+    function renderUseSheet(type, title, subtitle) {
+      const sheet = document.getElementById('bottomSheet');
+      const entries = Object.entries(state.inventory)
+        .map(([id, count]) => ({ item: findItem(id), count }))
+        .filter(entry => entry.item?.type === type && entry.count > 0);
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div><h2>${title}</h2><p>${subtitle}</p></div><button class="icon-btn" onclick="closeSheet()">${icon('plus', 'icon')}</button></div>
+        <section class="list">
+          ${entries.length ? entries.map(entry => inventoryCard(entry.item, entry.count)).join('') : `
+            <div class="empty"><h3>${type === 'food' ? '没有可用食物' : '没有可用玩具'}</h3><p>去照顾商店购买一些吧。</p><button class="primary-btn" onclick="closeSheet(); setScreen('care')">去商店</button></div>
+          `}
+        </section>
+      `;
+      rotateCloseIcon();
+    }
+
+    function renderDecorSheet() {
+      const sheet = document.getElementById('bottomSheet');
+      const entries = Object.entries(state.inventory)
+        .map(([id, count]) => ({ item: findItem(id), count }))
+        .filter(entry => entry.item?.type === 'furniture' && entry.count > 0);
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div><h2>装扮房间</h2><p>摆放家具，让宠物房间更有质感。</p></div><button class="icon-btn" onclick="closeSheet()">${icon('plus', 'icon')}</button></div>
+        <section class="list">
+          ${entries.length ? entries.map(entry => `
+            <article class="list-card">
+              <div class="list-art">${productSvg(entry.item)}</div>
+              <div class="list-copy"><h3>${entry.item.name}</h3><p>${state.roomDecor.includes(entry.item.id) ? '已放在房间' : entry.item.subtitle}</p></div>
+              <div class="count-pill">x${entry.count}</div>
+              <button class="${state.roomDecor.includes(entry.item.id) ? 'ghost-btn' : 'primary-btn'} small" onclick="placeFurniture('${entry.item.id}')">${state.roomDecor.includes(entry.item.id) ? '已放置' : '放置'}</button>
+            </article>`).join('') : `
+            <div class="empty"><h3>没有可用家具</h3><p>请先在照顾商店购买家具。</p><button class="primary-btn" onclick="closeSheet(); setCareTab('furniture'); setScreen('care')">去买家具</button></div>
+          `}
+        </section>
+      `;
+      rotateCloseIcon();
+    }
+
+    function rotateCloseIcon() {
+      const closeButton = document.querySelector('.bottom-sheet .sheet-head .icon-btn svg');
+      if (closeButton) closeButton.style.transform = 'rotate(45deg)';
+    }
+
+    function closeSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('active');
+      document.getElementById('bottomSheet').classList.remove('active');
+    }
+
+    function useItem(id) {
+      const item = findItem(id);
+      if (!item || !state.inventory[id]) return;
+      state.inventory[id] -= 1;
+      if (state.inventory[id] <= 0) delete state.inventory[id];
+
+      if (item.type === 'food') {
+        state.pet.health = clamp(state.pet.health + item.effect.health, 0, 100);
+        state.pet.energy = clamp(state.pet.energy + item.effect.energy, 0, 100);
+        state.pet.mood = clamp(state.pet.mood + 3, 0, 100);
+        state.tasks.feed = clamp(state.tasks.feed + 1, 0, 3);
+        showToast(`${item.name} 已使用，健康和体力提升。`);
+      } else if (item.type === 'toys') {
+        state.pet.mood = clamp(state.pet.mood + item.effect.mood, 0, 100);
+        state.pet.xp = clamp(state.pet.xp + item.effect.xp, 0, state.pet.xpMax);
+        state.tasks.play = clamp(state.tasks.play + 1, 0, 2);
+        showToast(`${item.name} 已使用，心情和经验提升。`);
+      }
+      saveAndRender();
+      if (document.getElementById('bottomSheet').classList.contains('active')) {
+        if (item.type === 'food') renderUseSheet('food', '喂食宠物', '恢复健康和体力，让宠物保持开心。');
+        if (item.type === 'toys') renderUseSheet('toys', '玩耍时间', '使用玩具提升心情并获得经验。');
+      }
+    }
+
+    function placeFurniture(id) {
+      if (!state.inventory[id]) return;
+      if (!state.roomDecor.includes(id)) {
+        state.roomDecor.push(id);
+        showToast(`${findItem(id).name} 已放进房间。`);
+      } else {
+        showToast(`${findItem(id).name} 已经放在房间里了。`);
+      }
+      saveAndRender();
+      if (document.getElementById('bottomSheet').classList.contains('active')) renderDecorSheet();
+    }
+
+    function startAdventure() {
+      if (state.energy < 5) {
+        showToast('体力不足，请先喂食宠物或领取奖励。');
+        return;
+      }
+      state.energy -= 5;
+      quiz.score = 0;
+      quiz.locked = false;
+      renderQuizSheet();
+      document.getElementById('sheetBackdrop').classList.add('active');
+      document.getElementById('bottomSheet').classList.add('active');
+      saveAndRender(false);
+    }
+
+    function renderQuizSheet() {
+      quiz.current = questions[Math.floor(Math.random() * questions.length)];
+      quiz.locked = false;
+      const sheet = document.getElementById('bottomSheet');
+      const options = [...quiz.current.options].sort(() => Math.random() - 0.5);
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div><h2>探险战斗</h2><p>答对 3 题即可完成任务。当前得分：${quiz.score} / 3</p></div><button class="icon-btn" onclick="closeSheet()">${icon('plus', 'icon')}</button></div>
+        <div class="quiz-card">
+          <div class="quiz-question">${quiz.current.q}</div>
+          <div class="answer-grid">
+            ${options.map(option => `<button class="answer-btn" onclick="answerQuiz('${escapeJs(option)}')">${option}</button>`).join('')}
+          </div>
+        </div>
+      `;
+      rotateCloseIcon();
+    }
+
+    function answerQuiz(answer) {
+      if (quiz.locked || !quiz.current) return;
+      quiz.locked = true;
+      const correct = answer === quiz.current.a;
+      document.querySelectorAll('.answer-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === quiz.current.a) btn.classList.add('correct');
+        if (btn.textContent === answer && !correct) btn.classList.add('wrong');
+      });
+      if (correct) {
+        quiz.score += 1;
+        if (quiz.score >= 3) {
+          setTimeout(winAdventure, 650);
+        } else {
+          setTimeout(renderQuizSheet, 700);
+        }
+      } else {
+        state.pet.health = clamp(state.pet.health - 10, 0, 100);
+        state.pet.mood = clamp(state.pet.mood - 4, 0, 100);
+        saveAndRender(false);
+        setTimeout(() => {
+          closeSheet();
+          showToast('战斗失败，健康减少 10。');
+        }, 850);
+      }
+    }
+
+    function winAdventure() {
+      closeSheet();
+      state.coins += 500;
+      state.gems += 25;
+      state.pet.xp += 250;
+      state.tasks.explore = 1;
+      state.adventure.missionProgress = clamp(state.adventure.missionProgress + 1, 0, 3);
+      state.adventure.chapterStars = clamp(state.adventure.chapterStars + 1, 0, 30);
+      levelUpIfNeeded();
+      saveAndRender();
+      showToast('探险完成，获得 500 金币和 25 宝石。');
+    }
+
+    function levelUpIfNeeded() {
+      while (state.pet.xp >= state.pet.xpMax) {
+        state.pet.xp -= state.pet.xpMax;
+        state.pet.level += 1;
+        state.pet.xpMax = Math.round(state.pet.xpMax * 1.12);
+        state.maxEnergy += 1;
+      }
+    }
+
+    function claimDaily() {
+      if (state.dailyClaimed) return;
+      state.dailyClaimed = true;
+      state.coins += 350;
+      state.energy = clamp(state.energy + 15, 0, state.maxEnergy);
+      state.gems += 10;
+      saveAndRender();
+      showToast('每日奖励已领取：350 金币、10 宝石、15 体力。');
+    }
+
+    function renamePet() {
+      const name = prompt('输入新的宠物名字', state.pet.name);
+      if (!name) return;
+      state.pet.name = name.trim().slice(0, 18) || state.pet.name;
+      saveAndRender();
+      showToast('宠物名字已更新。');
+    }
+
+    function resetDemo() {
+      if (!confirm('确定要重置本设备上的所有演示数据吗？')) return;
+      state = structuredClone(defaultState);
+      saveAndRender();
+      showToast('演示数据已重置。');
+    }
+
+    function saveAndRender(show = true) {
+      saveState();
+      renderHome();
+      renderCare();
+      renderExplore();
+      renderInventory();
+      renderProfile();
+      renderNav();
+      if (show) setScreen(state.screen);
+    }
+
+    function findItem(id) {
+      for (const [type, items] of Object.entries(catalog)) {
+        const found = items.find(item => item.id === id);
+        if (found) return { ...found, type };
+      }
+      return null;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    }
+
+    function escapeJs(value) {
+      return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function dogSvg(cls = '') {
+      return `
+        <svg class="${cls}" viewBox="0 0 260 210" role="img" aria-label="可爱的金色小狗插画">
+          <defs>
+            <radialGradient id="fur" cx="38%" cy="28%" r="72%"><stop offset="0" stop-color="#ffe8b6"/><stop offset=".55" stop-color="#d99747"/><stop offset="1" stop-color="#8b4b25"/></radialGradient>
+            <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#26d8ff"/><stop offset="1" stop-color="#4d7cff"/></linearGradient>
+            <filter id="softShadow"><feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter>
+          </defs>
+          <ellipse cx="130" cy="176" rx="82" ry="16" fill="#000" opacity=".18"/>
+          <path d="M72 99c-30-30-47-26-55-10-8 17 8 50 37 64 17 8 32-4 33-23" fill="url(#fur)" filter="url(#softShadow)"/>
+          <path d="M188 99c30-30 47-26 55-10 8 17-8 50-37 64-17 8-32-4-33-23" fill="url(#fur)" filter="url(#softShadow)"/>
+          <ellipse cx="130" cy="108" rx="74" ry="67" fill="url(#fur)" filter="url(#softShadow)"/>
+          <path d="M67 136c15 26 39 40 63 40s48-14 63-40v31c-13 25-35 38-63 38s-50-13-63-38v-31Z" fill="#d99747"/>
+          <path d="M75 141h110l-25 45c-20 10-41 10-61 0L75 141Z" fill="url(#scarf)"/>
+          <path d="M112 154h36l-18 16-18-16Z" fill="#87f1ff" opacity=".95"/>
+          <circle cx="101" cy="102" r="12" fill="#2b1d20"/><circle cx="159" cy="102" r="12" fill="#2b1d20"/>
+          <circle cx="97" cy="98" r="4" fill="#fff"/><circle cx="155" cy="98" r="4" fill="#fff"/>
+          <ellipse cx="130" cy="122" rx="13" ry="10" fill="#2a1d22"/>
+          <path d="M117 137c6 9 20 10 27 0" fill="none" stroke="#2a1d22" stroke-width="5" stroke-linecap="round"/>
+          <path d="M134 140c1 10-8 15-14 9" fill="#ff86a8"/>
+          <path d="M74 77c18-35 91-42 116 0-17-16-44-23-60-23S88 61 74 77Z" fill="#ffe4a6" opacity=".45"/>
+        </svg>`;
+    }
+
+    function productSvg(item) {
+      if (!item) return icon('box');
+      const tone = ['gold', 'pink', 'cyan', 'violet'].includes(item.tone) ? item.tone : 'violet';
+      return `<div class="product-thumb ${tone}" aria-hidden="true">${icon(item.icon)}</div>`;
+    }
+
+    function forestSvg() {
+      return `
+        <svg viewBox="0 0 400 256" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1a637b"/><stop offset="1" stop-color="#101b3e"/></linearGradient>
+            <linearGradient id="path" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9fff1"/><stop offset="1" stop-color="#7d5dff"/></linearGradient>
+          </defs>
+          <rect width="400" height="256" fill="url(#sky)"/>
+          <circle cx="334" cy="44" r="30" fill="#ffcf5c" opacity=".38"/>
+          <path d="M0 120C60 62 93 96 144 72s103-24 149 13 70-7 107-21v192H0Z" fill="#142b44"/>
+          <path d="M0 145c45-40 94-34 130-10s87 22 123-3 88-30 147 3v121H0Z" fill="#173a38" opacity=".9"/>
+          <path d="M0 184c80-30 124-20 185-17s112-28 215-14v103H0Z" fill="#102e2e"/>
+          <path d="M64 214C112 168 183 159 236 126s91-47 137-78" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="9" stroke-linecap="round" stroke-dasharray="18 18"/>
+          <path d="M64 214C112 168 183 159 236 126s91-47 137-78" fill="none" stroke="url(#path)" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 18"/>
+          <path d="M292 72c24-34 42-4 18 26-17 22-38 38-65 41 21-16 33-38 47-67Z" fill="#74e0ff" opacity=".42"/>
+          <path d="M38 177h30l-15-72-15 72Zm300 26h35l-18-88-17 88ZM12 206h34l-17-81-17 81Z" fill="#0a2227" opacity=".75"/>
+        </svg>`;
+    }
+
+    function chestSvg() {
+      return `
+        <svg class="chest" viewBox="0 0 80 64" aria-hidden="true">
+          <defs><linearGradient id="chest-g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffde6b"/><stop offset="1" stop-color="#b76b2d"/></linearGradient></defs>
+          <path d="M8 27h64v28H8z" fill="url(#chest-g)"/>
+          <path d="M12 13h56c7 0 12 6 12 14H0c0-8 5-14 12-14Z" fill="#d58735"/>
+          <path d="M36 13h8v42h-8z" fill="#5637a6"/><path d="M0 27h80" stroke="#6e3d1f" stroke-width="4"/><rect x="31" y="29" width="18" height="14" rx="3" fill="#ffd75f"/>
+        </svg>`;
+    }
+
+    document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+
+    setInterval(updateClock, 30000);
+    renderAll();
+  </script>
+</body>
+</html>
